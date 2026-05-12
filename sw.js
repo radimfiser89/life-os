@@ -1,5 +1,5 @@
 const CACHE = 'life-os-v1';
-const ASSETS = ['/', '/index.html', '/app.js', '/manifest.json'];
+const ASSETS = ['./index.html', './app.js', './manifest.json', './auth.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));

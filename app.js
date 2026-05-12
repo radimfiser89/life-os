@@ -25,7 +25,7 @@ let state = {
 // ============================================================
 window.addEventListener('load', () => {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js');
+    navigator.serviceWorker.register('./sw.js');
   }
   loadProfiles();
   renderNav();
@@ -74,7 +74,7 @@ function checkAuth() {
 function signIn() {
   const params = new URLSearchParams({
     client_id: CONFIG.GOOGLE_CLIENT_ID,
-    redirect_uri: window.location.origin + '/auth.html',
+    redirect_uri: window.location.origin + '/life-os/auth.html',
     response_type: 'token',
     scope: [
       'https://www.googleapis.com/auth/drive.file',
