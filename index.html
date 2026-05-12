@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Life OS</title>
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #1a1a2e;
+      --bg2: #16213e;
+      --bg3: #0f3460;
+      --accent: #e94560;
+      --green: #2e7d32;
+      --blue: #1565c0;
+      --text: #eaeaea;
+      --text2: #aaaacc;
+      --border: #2d2d44;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--bg2);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+    header h1 span { color: var(--accent); }
+    .auth-info { display: flex; align-items: center; gap: 8px; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; }
+    #auth-status span { font-size: 13px; color: var(--text2); }
+
+    /* NAV */
+    nav {
+      display: flex;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      z-index: 100;
+    }
+    .nav-btn {
+      flex: 1;
+      padding: 12px 4px;
+      background: none;
+      border: none;
+      color: var(--text2);
+      font-size: 13px;
+      cursor: pointer;
+      transition: color .2s, background .2s;
+    }
+    .nav-btn.active { color: var(--text); background: var(--bg3); }
+
+    /* MAIN */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 80px;
+    }
+
+    /* SCREENS */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* SCAN SCREEN */
+    .scan-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .btn-source {
+      padding: 20px 12px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: var(--bg2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color .2s, background .2s;
+    }
+    .btn-source:active { background: var(--bg3); border-color: var(--accent); }
+    .btn-source .icon { font-size: 28px; display: block; margin-bottom: 6px; }
+
+    /* PREVIEW */
+    #preview-section {
+      display: none;
+      margin-bottom: 16px;
+    }
+    #img-preview {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    .preview-label {
+      font-size: 11px;
+      color: var(--text2);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    /* OCR */
+    #ocr-section { display: none; }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text2);
+      letter-spacing: 1px;
+      margin: 16px 0 8px;
+      text-transform: uppercase;
+    }
+
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    select option { background: var(--bg2); }
+
+    /* BUTTONS */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: opacity .2s;
+    }
+    .btn:active { opacity: .8; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-google { background: #4285f4; color: #fff; }
+    .btn-small {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-danger { background: #c62828 !important; border-color: #c62828 !important; }
+    .full-width { width: 100%; }
+    .mt8 { margin-top: 8px; }
+    .mt16 { margin-top: 16px; }
+
+    /* ENTRY FORM */
+    .form-section-title {
+      font-size: 11px;
+      color: var(--text2);
+      letter-spacing: 1px;
+      margin: 16px 0 8px;
+      font-weight: 700;
+    }
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .form-row label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text2);
+    }
+
+    /* PROFILE */
+    .profile-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .profile-card.active { border-color: var(--green); }
+    .profile-card strong { font-size: 15px; }
+    .profile-card small { font-size: 12px; color: var(--text2); }
+    .profile-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+    /* LOADING OVERLAY */
+    #loading {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.75);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg3);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity .3s, transform .3s;
+      z-index: 200;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .muted { color: var(--text2); font-size: 13px; text-align: center; padding: 20px; }
+
+    /* Hidden file inputs */
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🚀 Life <span>OS</span></h1>
+  <div id="auth-status">
+    <button onclick="signIn()" class="btn-small">🔑 Přihlásit</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== SKEN ===== -->
+  <div class="screen active" id="screen-scan">
+    <div class="section-title">Zdroj obrázku</div>
+    <div class="scan-buttons">
+      <button class="btn-source" onclick="openCamera()">
+        <span class="icon">📷</span>
+        Vyfotit
+      </button>
+      <button class="btn-source" onclick="openGallery()">
+        <span class="icon">🖼️</span>
+        Z galerie
+      </button>
+    </div>
+
+    <!-- Skryté file inputy -->
+    <input type="file" id="input-camera" accept="image/*" capture="environment"
+           onchange="handleImageInput(this)">
+    <input type="file" id="input-gallery" accept="image/*"
+           onchange="handleImageInput(this)">
+
+    <!-- Náhled -->
+    <div id="preview-section">
+      <img id="img-preview" alt="Náhled">
+      <p class="preview-label">Originál se uloží i do Sheets jako náhled</p>
+      <button id="btn-run-ocr" class="btn btn-blue mt8" onclick="runOCR()" style="display:none;">
+        🔍 Rozpoznat text (OCR)
+      </button>
+    </div>
+
+    <!-- OCR výsledek -->
+    <div id="ocr-section">
+      <div class="section-title">Rozpoznaný text (uprav pokud je chyba)</div>
+      <textarea id="ocr-text" rows="6" placeholder="Rozpoznaný text..."></textarea>
+
+      <div class="section-title mt8">Kategorie</div>
+      <select id="scan-category">
+        <option value="radosti">🌟 10 radostí</option>
+        <option value="lifebook">📖 Lifebook zápisky</option>
+        <option value="rizika">🚨 Rizika & řešení</option>
+        <option value="uceni">🧠 Co jsem se naučil</option>
+        <option value="poznamky">📝 Volné poznámky</option>
+      </select>
+
+      <button class="btn btn-primary mt16" onclick="saveScan()">
+        💾 Uložit do Sheets
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== DENNÍ VSTUP ===== -->
+  <div class="screen" id="screen-entry">
+    <div class="section-title">Denní vstup — <span id="entry-date"></span></div>
+    <div id="entry-form"></div>
+  </div>
+
+  <!-- ===== PROFIL ===== -->
+  <div class="screen" id="screen-profile">
+    <div class="section-title">Aktivní profily</div>
+    <div id="profile-list"></div>
+
+    <div class="section-title mt16">Přidat profil</div>
+    <div class="form-row">
+      <label>Jméno</label>
+      <input type="text" id="new-profile-name" placeholder="Radim">
+    </div>
+    <div class="form-row">
+      <label>Google Sheets ID</label>
+      <input type="text" id="new-profile-sheets" placeholder="Zkopíruj z URL Sheets: /d/TOTO/edit">
+    </div>
+    <button class="btn btn-green mt8" onclick="addProfile()">➕ Přidat profil</button>
+
+    <div class="section-title mt16">Jak najít Sheets ID</div>
+    <p class="muted" style="text-align:left; padding: 0 0 16px;">
+      Otevři Life OS Sheets → zkopíruj část URL mezi <code>/d/</code> a <code>/edit</code>.<br>
+      Příklad: <code>https://docs.google.com/spreadsheets/d/<strong>1BxiM...</strong>/edit</code>
+    </p>
+  </div>
+
+</main>
+
+<nav id="nav"></nav>
+
+<!-- LOADING OVERLAY -->
+<div id="loading">
+  <div class="spinner"></div>
+  <span id="loading-msg">Načítám...</span>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script src="/app.js"></script>
+<script>
+  // Nastav datum v denním vstupu
+  document.getElementById('entry-date').textContent = new Date().toLocaleDateString('cs-CZ', {weekday:'long', day:'numeric', month:'numeric'});
+
+  // Renderuj profil screen když je viditelný
+  document.getElementById('nav').addEventListener('click', e => {
+    if (e.target.id === 'nav-profile') {
+      setTimeout(renderProfileScreen, 50);
+    }
+  });
+
+  // Uprav loading msg
+  function showLoading(msg) {
+    document.getElementById('loading-msg').textContent = msg;
+    document.getElementById('loading').style.display = 'flex';
+  }
+
+  // Přihlásit tlačítko v auth-status
+  updateAuthUI();
+</script>
+</body>
+</html>
