@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Life OS — přihlašování...</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background: #1a1a2e;
+      color: #eaeaea;
+      font-family: sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid #2d2d44;
+      border-top-color: #e94560;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="spinner"></div>
+  <p>Přihlašuji přes Google...</p>
+  <script>
+    // Zachytí access_token z URL hash a uloží do localStorage
+    const hash = window.location.hash.substring(1);
+    const params = new URLSearchParams(hash);
+    const token = params.get('access_token');
+    const expiresIn = params.get('expires_in');
+
+    if (token) {
+      localStorage.setItem('life_os_token', token);
+      localStorage.setItem('life_os_token_expiry', Date.now() + parseInt(expiresIn) * 1000);
+      // Načti info o uživateli
+      fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+        headers: { Authorization: 'Bearer ' + token }
+      })
+      .then(r => r.json())
+      .then(user => {
+        localStorage.setItem('life_os_user', JSON.stringify(user));
+        window.location.href = '/life-os/index.html';
+      })
+      .catch(() => {
+        window.location.href = '/life-os/index.html';
+      });
+    } else {
+      window.location.href = '/life-os/index.html';
+    }
+  </script>
+</body>
+</html>
