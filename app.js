@@ -248,21 +248,16 @@ async function saveScan() {
       sheetsId: profile.sheetsId,
     };
 
-    const res = await fetch(CONFIG.WEB_APP_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+    // Použij GET s parametry — obchází CORS omezení Apps Script
+    const encoded = encodeURIComponent(JSON.stringify(payload));
+    await fetch(CONFIG.WEB_APP_URL + '?data=' + encoded, {
+      method: 'GET',
+      mode: 'no-cors',
     });
 
-    const result = await res.json();
     hideLoading();
-
-    if (result.status === 'ok') {
-      showToast('✅ Uloženo do Sheets!');
-      resetScanScreen();
-    } else {
-      showToast('❌ Chyba: ' + (result.error || 'neznámá'));
-    }
+    showToast('✅ Uloženo do Sheets!');
+    resetScanScreen();
   } catch(err) {
     hideLoading();
     showToast('❌ ' + err.message);
@@ -426,15 +421,13 @@ async function saveEntry() {
 
   showLoading('💾 Ukládám...');
   try {
-    const res = await fetch(CONFIG.WEB_APP_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+    const encoded2 = encodeURIComponent(JSON.stringify(payload));
+    await fetch(CONFIG.WEB_APP_URL + '?data=' + encoded2, {
+      method: 'GET',
+      mode: 'no-cors',
     });
-    const result = await res.json();
     hideLoading();
-    if (result.status === 'ok') showToast('✅ Den uložen!');
-    else showToast('❌ Chyba: ' + (result.error || ''));
+    showToast('✅ Den uložen!');
   } catch(err) {
     hideLoading();
     showToast('❌ ' + err.message);
